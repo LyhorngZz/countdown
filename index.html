@@ -3,193 +3,1076 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>New Year Countdown</title>
+<title>New Year 2027 Countdown</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <script
   src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.11/dist/dotlottie-wc.js"
-  type="module">
+  type="module"
+  defer>
 </script>
 
 <style>
-body {
+:root {
+    --gold-light: #fff3c4;
+    --gold: #f5c96b;
+    --gold-deep: #c99235;
+    --rose-gold: #f2a68d;
+    --ink-dark: #050812;
+    --glass-bg: rgba(8, 12, 26, 0.52);
+    --glass-border: rgba(245, 201, 107, 0.34);
+    --glass-highlight: rgba(255, 243, 196, 0.16);
+    --text-muted: rgba(240, 236, 224, 0.72);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
     margin: 0;
-    height: 100vh;
-    font-family: Arial, sans-serif;
-    color: white;
-    background: url("new year.jpg") center/cover no-repeat;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    position: relative;
+    min-height: 100svh;
+    font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+    color: #fffaf0;
+    background-color: var(--ink-dark);
+    overflow-x: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 4.4rem 1.25rem 1.5rem;
 }
 
+/* Cinematic slow-zoom background layer with graceful fallback if local image is gitignored */
+.bg-layer {
+    position: fixed;
+    inset: -3%;
+    z-index: 0;
+    background-image:
+        url("new-year-bg.jpg"),
+        url("new year1.jpg"),
+        radial-gradient(circle at 18% 28%, rgba(245, 201, 107, 0.25), transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(242, 166, 141, 0.2), transparent 46%),
+        linear-gradient(180deg, #050812 0%, #0d1630 58%, #16182c 100%);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    transform-origin: center;
+    animation: slowZoom 32s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+@keyframes slowZoom {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to   { transform: scale(1.06) translate3d(0, -0.8%, 0); }
+}
+
+/* Atmospheric scrim keeps side fireworks vivid while ensuring crisp text contrast in the center */
 .overlay {
-    background: rgba(0,0,0,0.45);
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 60% 58% at 50% 48%, rgba(5, 8, 18, 0.68) 0%, rgba(5, 8, 18, 0.34) 60%, rgba(5, 8, 18, 0.42) 100%),
+        linear-gradient(180deg, rgba(5, 8, 18, 0.38) 0%, rgba(5, 8, 18, 0.12) 45%, rgba(5, 8, 18, 0.62) 100%);
+}
+
+/* Interactive fireworks & floating embers canvas */
+#fx-canvas {
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Top bar floating glass controls */
+.controls {
+    position: fixed;
+    top: 1.2rem;
+    right: 1.2rem;
+    z-index: 20;
     display: flex;
-    justify-content: center;
-    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
-.container {
+.ctrl-btn {
+    appearance: none;
+    border: 1px solid rgba(245, 201, 107, 0.32);
+    background: rgba(8, 12, 26, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--gold-light);
+    font-family: "Outfit", system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.ctrl-btn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(245, 201, 107, 0.7);
+    background: rgba(20, 26, 48, 0.72);
+    box-shadow: 0 10px 28px rgba(245, 201, 107, 0.16);
+}
+
+.ctrl-btn:active {
+    transform: translateY(0);
+}
+
+.ctrl-btn.active {
+    border-color: var(--gold);
+    background: rgba(245, 201, 107, 0.18);
+    box-shadow: 0 0 20px rgba(245, 201, 107, 0.28);
+}
+
+/* Main centered stage */
+.stage {
+    position: relative;
+    z-index: 10;
+    width: min(100%, 900px);
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.55rem;
 }
 
-h1 {
-    letter-spacing: 3px;
-    margin-bottom: 40px;
-    transition: opacity 1s ease;
-}
-#image {
-    display: none;
-    width: 300px;
-    border-radius: 15px;
-    margin-top: 20px;
-    margin-left: auto;
-    margin-right: auto;
+.eyebrow {
+    display: inline-flex;
     align-items: center;
+    gap: 0.6rem;
+    padding: 0.42rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 201, 107, 0.36);
+    background: rgba(10, 14, 30, 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    box-shadow: 0 0 30px rgba(245, 201, 107, 0.12);
+}
+
+.title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    width: 100%;
+    transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.title-line {
+    height: 1px;
+    flex: 0 1 88px;
+    background: linear-gradient(90deg, transparent, rgba(245, 201, 107, 0.72), transparent);
+}
+
+.heading {
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    font-size: clamp(1.35rem, 3.2vw, 2.2rem);
+    background: linear-gradient(120deg, #fff9e6 0%, var(--gold) 42%, var(--rose-gold) 68%, #fff3c4 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
+    animation: shimmerText 7s linear infinite;
+}
+
+@keyframes shimmerText {
+    to { background-position: 220% center; }
+}
+
+.heading-sub {
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    font-size: clamp(0.95rem, 2vw, 1.3rem);
+    color: var(--gold-light);
+    opacity: 0.92;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+}
+
+/* Countdown section */
+#countdown-view {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.6rem;
+    transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .timer {
     display: flex;
-    gap: 20px;
+    align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
+    gap: 0.85rem;
+    width: 100%;
 }
 
 .box {
-    background: rgba(0,0,0,0.55);
-    width: 120px;
-    height: 140px;
-    border-radius: 15px;
+    position: relative;
+    width: clamp(118px, 18vw, 158px);
+    height: clamp(134px, 20vw, 178px);
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(20, 26, 48, 0.66) 0%, rgba(7, 10, 22, 0.72) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 36px rgba(245, 201, 107, 0.08);
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 244, 214, 0.09) 0%, rgba(255, 244, 214, 0) 48%, rgba(0, 0, 0, 0.22) 100%);
+    pointer-events: none;
+}
+
+.box::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 47%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(245, 201, 107, 0.16), transparent);
+    pointer-events: none;
+}
+
+.box:hover {
+    transform: translateY(-4px);
+    border-color: rgba(245, 201, 107, 0.62);
+    box-shadow:
+        0 26px 56px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 243, 196, 0.28),
+        0 0 42px rgba(245, 201, 107, 0.18);
 }
 
 .number {
-    font-size: 48px;
-    font-weight: bold;
+    position: relative;
+    z-index: 1;
+    font-size: clamp(2.8rem, 6vw, 4.35rem);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #ffffff 0%, #fff1c2 62%, #f0b956 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+    display: inline-block;
+}
+
+.number.tick {
+    animation: tickPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tickPop {
+    0%   { transform: translateY(-6px) scale(0.94); opacity: 0.55; }
+    65%  { transform: translateY(1px) scale(1.04); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 .label {
-    margin-top: 10px;
-    font-size: 14px;
+    position: relative;
+    z-index: 1;
+    font-size: clamp(0.68rem, 1.2vw, 0.8rem);
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    color: var(--gold-light);
+    opacity: 0.78;
+}
+
+.colon {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+    color: var(--gold);
+    opacity: 0.7;
+    transform: translateY(-8px);
+    animation: pulseColon 2s ease-in-out infinite;
+    text-shadow: 0 0 18px rgba(245, 201, 107, 0.45);
+    user-select: none;
+}
+
+@keyframes pulseColon {
+    0%, 100% { opacity: 0.78; }
+    50%      { opacity: 0.26; }
+}
+
+/* Year progress bar */
+.progress-wrap {
+    width: min(100%, 540px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.9rem 1.2rem;
+    border-radius: 16px;
+    background: rgba(8, 12, 26, 0.48);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(245, 201, 107, 0.2);
+}
+
+.progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+.progress-meta strong {
+    color: var(--gold-light);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+    position: relative;
+    height: 7px;
+    width: 100%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-light), var(--rose-gold));
+    box-shadow: 0 0 14px rgba(245, 201, 107, 0.65);
+    transition: width 0.8s ease;
+    position: relative;
+}
+
+.progress-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: sheen 2.4s linear infinite;
+}
+
+@keyframes sheen {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
+}
+
+.target-note {
+    font-size: 0.82rem;
+    color: rgba(255, 243, 196, 0.62);
+    letter-spacing: 0.08em;
+}
+
+/* Celebration view */
+#celebration-view {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.05rem;
+    animation: revealStage 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#celebration-view.visible {
+    display: flex;
+}
+
+@keyframes revealStage {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .happy {
-    display: none;
-    font-size: 42px;
-    margin-top: 20px;
-    animation: glow 1s infinite alternate;
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 5.6vw, 4rem);
+    line-height: 1.15;
+    letter-spacing: 0.1em;
+    background: linear-gradient(110deg, #fffaf0 0%, var(--gold) 30%, #ff8f70 55%, var(--gold-light) 80%, #fffaf0 100%);
+    background-size: 240% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmerText 4s linear infinite, celebrationGlow 1.8s ease-in-out infinite alternate;
 }
 
-@keyframes glow {
-    from { text-shadow: 0 0 10px gold; }
-    to { text-shadow: 0 0 30px red; }
+@keyframes celebrationGlow {
+    from { filter: drop-shadow(0 0 12px rgba(245, 201, 107, 0.5)); }
+    to   { filter: drop-shadow(0 0 28px rgba(255, 130, 90, 0.72)); }
+}
+
+.celebrate-sub {
+    font-size: clamp(0.98rem, 2vw, 1.2rem);
+    color: var(--gold-light);
+    opacity: 0.9;
+    letter-spacing: 0.08em;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+.photo-frame {
+    padding: 10px 10px 18px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(255, 243, 196, 0.22), rgba(14, 18, 34, 0.78));
+    border: 1px solid rgba(245, 201, 107, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.62),
+        0 0 50px rgba(245, 201, 107, 0.22);
+    animation: floatCard 4s ease-in-out infinite;
+}
+
+@keyframes floatCard {
+    0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+    50%      { transform: translateY(-8px) rotate(0.6deg); }
+}
+
+#image {
+    display: block;
+    width: auto;
+    max-width: min(76vw, 300px);
+    max-height: min(46vh, 360px);
+    height: auto;
+    border-radius: 16px;
+    object-fit: cover;
+}
+
+.photo-caption {
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-light);
 }
 
 .lottie-firework {
     position: fixed;
-    width: 200px;
-    height: 200px;
+    width: 210px;
+    height: 210px;
     pointer-events: none;
-    z-index: 999;
+    z-index: 6;
+}
+
+.hint {
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    color: rgba(255, 250, 240, 0.48);
+    margin-top: 0.2rem;
+}
+
+/* Mobile layout */
+@media (max-width: 680px) {
+    body {
+        padding: 4.8rem 1rem 2rem;
+    }
+
+    .controls {
+        top: 0.85rem;
+        left: 0.85rem;
+        right: 0.85rem;
+        justify-content: center;
+    }
+
+    .timer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(120px, 165px));
+        gap: 0.85rem;
+        justify-content: center;
+    }
+
+    .box {
+        width: 100%;
+        height: 132px;
+        border-radius: 18px;
+    }
+
+    .colon {
+        display: none;
+    }
+
+    .title-line {
+        flex: 0 1 36px;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .bg-layer,
+    .heading,
+    .happy,
+    .colon,
+    .photo-frame,
+    .progress-fill::after {
+        animation: none;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<div class="overlay">
-<div class="container">
+<div class="bg-layer" aria-hidden="true"></div>
+<div class="overlay" aria-hidden="true"></div>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
 
-<h1 id="title">ONLY</h1>
+<header class="controls" aria-label="Countdown controls">
+    <button type="button" class="ctrl-btn" id="soundBtn" aria-pressed="false">
+        <span id="soundIcon" aria-hidden="true">🔇</span>
+        <span id="soundLabel">Sound Off</span>
+    </button>
+    <button type="button" class="ctrl-btn" id="previewBtn" aria-pressed="false">
+        <span aria-hidden="true">🎆</span>
+        <span id="previewLabel">Preview 2027</span>
+    </button>
+</header>
 
-<div class="timer" id="timer">
-    <div class="box"><div class="number" id="days">00</div><div class="label">DAYS</div></div>
-    <div class="box"><div class="number" id="hours">00</div><div class="label">HOURS</div></div>
-    <div class="box"><div class="number" id="minutes">00</div><div class="label">MINUTES</div></div>
-    <div class="box"><div class="number" id="seconds">00</div><div class="label">SECONDS</div></div>
-</div>
+<main class="stage">
+    <div class="eyebrow">
+        <span aria-hidden="true">✦</span>
+        <span>2026 &rarr; 2027</span>
+        <span aria-hidden="true">✦</span>
+    </div>
 
-<h1 id="title">LEFT</h1>
+    <section id="countdown-view" aria-live="polite">
+        <div class="title-row">
+            <span class="title-line" aria-hidden="true"></span>
+            <h1 class="heading">ONLY</h1>
+            <span class="title-line" aria-hidden="true"></span>
+        </div>
 
-<div class="happy" id="happy">🎆 HAPPY NEW YEAR 2027 🎆</div>
-<img src="bleh.jpg" alt="image" id="image">
+        <div class="timer" id="timer">
+            <div class="box">
+                <div class="number" id="days">00</div>
+                <div class="label">DAYS</div>
+            </div>
+            <div class="colon" aria-hidden="true">:</div>
+            <div class="box">
+                <div class="number" id="hours">00</div>
+                <div class="label">HOURS</div>
+            </div>
+            <div class="colon" aria-hidden="true">:</div>
+            <div class="box">
+                <div class="number" id="minutes">00</div>
+                <div class="label">MINUTES</div>
+            </div>
+            <div class="colon" aria-hidden="true">:</div>
+            <div class="box">
+                <div class="number" id="seconds">00</div>
+                <div class="label">SECONDS</div>
+            </div>
+        </div>
+
+        <h2 class="heading-sub">LEFT UNTIL 2027</h2>
+
+        <div class="progress-wrap">
+            <div class="progress-meta">
+                <span>2026 Progress</span>
+                <strong id="progressPct">0.00%</strong>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="2026 year progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <p class="target-note" id="targetNote">January 1, 2027 &middot; 00:00:00</p>
+        <p class="hint">Click anywhere on the sky to launch fireworks</p>
+    </section>
+
+    <section id="celebration-view" aria-live="assertive">
+        <h1 class="happy">HAPPY NEW YEAR 2027</h1>
+        <p class="celebrate-sub">Wishing you bright nights, bold dreams, and endless joy</p>
+        <div class="photo-frame">
+            <img src="bleh.jpg" alt="Celebration photo" id="image">
+            <div class="photo-caption">Cheers to 2027 🥂</div>
+        </div>
+    </section>
+</main>
 
 <audio id="fireSound" src="kumar.mp3" preload="auto"></audio>
 
-</div>
-</div>
-
-
 <script>
-/* ========= AUDIO UNLOCK ========= */
+/* ========= ELEMENTS ========= */
 const fireSound = document.getElementById("fireSound");
-fireSound.volume = 0.5;
+fireSound.volume = 0.55;
 
+const soundBtn = document.getElementById("soundBtn");
+const soundIcon = document.getElementById("soundIcon");
+const soundLabel = document.getElementById("soundLabel");
+const previewBtn = document.getElementById("previewBtn");
+const previewLabel = document.getElementById("previewLabel");
+
+const countdownView = document.getElementById("countdown-view");
+const celebrationView = document.getElementById("celebration-view");
+
+const daysEl = document.getElementById("days");
+const hoursEl = document.getElementById("hours");
+const minutesEl = document.getElementById("minutes");
+const secondsEl = document.getElementById("seconds");
+
+const progressPct = document.getElementById("progressPct");
+const progressFill = document.getElementById("progressFill");
+const progressBar = document.getElementById("progressBar");
+
+/* ========= AUDIO UNLOCK & CONTROL ========= */
 let audioUnlocked = false;
+let soundEnabled = false;
 let soundPlayed = false;
 
-// Invisible unlock on ANY interaction
+function updateSoundUI() {
+    soundBtn.classList.toggle("active", soundEnabled);
+    soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+    soundIcon.textContent = soundEnabled ? "🔊" : "🔇";
+    soundLabel.textContent = soundEnabled ? "Sound On" : "Sound Off";
+}
+
 function unlockAudio() {
+    if (audioUnlocked) return Promise.resolve();
+    return fireSound.play().then(() => {
+        fireSound.pause();
+        fireSound.currentTime = 0;
+        audioUnlocked = true;
+    }).catch(() => {});
+}
+
+// Keep silent unlock on first interaction so midnight playback works seamlessly
+function handleFirstGesture() {
     if (!audioUnlocked) {
-        fireSound.play().then(() => {
-            fireSound.pause();
-            fireSound.currentTime = 0;
-            audioUnlocked = true;
-        }).catch(()=>{});
+        unlockAudio().then(() => {
+            if (audioUnlocked && !soundEnabled) {
+                soundEnabled = true;
+                updateSoundUI();
+            }
+        });
     }
 }
 
-document.addEventListener("click", unlockAudio);
-document.addEventListener("keydown", unlockAudio);
-document.addEventListener("touchstart", unlockAudio);
+document.addEventListener("pointerdown", handleFirstGesture, { once: true });
+document.addEventListener("keydown", handleFirstGesture, { once: true });
+
+soundBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!soundEnabled) {
+        soundEnabled = true;
+        updateSoundUI();
+        unlockAudio().then(() => {
+            if (celebrating && !soundPlayed) {
+                playSoundOnce();
+            }
+        });
+    } else {
+        soundEnabled = false;
+        fireSound.pause();
+        fireSound.currentTime = 0;
+        updateSoundUI();
+    }
+});
 
 function playSoundOnce() {
-    if (audioUnlocked && !soundPlayed) {
+    if (soundEnabled && !soundPlayed) {
         soundPlayed = true;
-        fireSound.play();
+        fireSound.currentTime = 0;
+        fireSound.play().catch(() => {
+            soundPlayed = false;
+        });
     }
 }
 
-/* ========= FIREWORK ========= */
-function firework() {
-    const f = document.createElement("dotlottie-wc");
-    f.setAttribute("src","https://lottie.host/15fc062c-5556-4c76-8e1c-5e1a35a92060/fimUu7B5V2.lottie");
-    f.setAttribute("autoplay","");
-    f.setAttribute("loop","");
-    f.className = "lottie-firework";
-    f.style.left = Math.random() * (innerWidth - 220) + "px";
-    f.style.top = Math.random() * (innerHeight - 220) + "px";
-    document.body.appendChild(f);
-    setTimeout(()=>f.remove(),5000);
+/* ========= CANVAS FIREWORKS & FLOATING EMBERS ========= */
+const canvas = document.getElementById("fx-canvas");
+const ctx = canvas.getContext("2d");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let width = 0;
+let height = 0;
+
+function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-/* ========= COUNTDOWN ========= */
-const target = new Date("January 1, 2027 00:00:00").getTime();
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
 
-const timer = setInterval(() => {
-    const diff = target - Date.now();
+const PALETTE = [
+    "#fff4c9",
+    "#f5c96b",
+    "#ffae52",
+    "#f2a68d",
+    "#ffd98e",
+    "#ffe8b6"
+];
+
+const embers = Array.from({ length: 42 }, () => createEmber(true));
+const sparks = [];
+const rockets = [];
+const confetti = [];
+
+function createEmber(randomY = false) {
+    return {
+        x: Math.random() * (width || window.innerWidth),
+        y: randomY ? Math.random() * (height || window.innerHeight) : (height || window.innerHeight) + 12,
+        r: Math.random() * 2.1 + 0.6,
+        vy: Math.random() * 0.42 + 0.16,
+        vx: (Math.random() - 0.5) * 0.25,
+        alpha: Math.random() * 0.55 + 0.2,
+        phase: Math.random() * Math.PI * 2,
+        color: PALETTE[Math.floor(Math.random() * PALETTE.length)]
+    };
+}
+
+function burstAt(x, y, count = 68, power = 4.6) {
+    const primary = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+    const secondary = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+    for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+        const speed = (Math.random() * 0.72 + 0.32) * power;
+        sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: Math.random() * 0.012 + 0.011,
+            size: Math.random() * 2.4 + 1.1,
+            color: i % 3 === 0 ? secondary : primary,
+            prevX: x,
+            prevY: y
+        });
+    }
+}
+
+function launchRocket(targetX, targetY) {
+    const startX = targetX !== undefined ? targetX + (Math.random() - 0.5) * 80 : Math.random() * width * 0.86 + width * 0.07;
+    const goalX = targetX !== undefined ? targetX : startX + (Math.random() - 0.5) * 40;
+    const goalY = targetY !== undefined ? targetY : Math.random() * height * 0.42 + height * 0.1;
+    rockets.push({
+        x: startX,
+        y: height + 10,
+        vx: (goalX - startX) / 36,
+        vy: (goalY - (height + 10)) / 36,
+        targetY: goalY,
+        color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+        life: 36
+    });
+}
+
+function spawnConfettiBurst() {
+    for (let i = 0; i < 90; i++) {
+        confetti.push({
+            x: Math.random() * width,
+            y: -20 - Math.random() * 140,
+            w: Math.random() * 8 + 4,
+            h: Math.random() * 4 + 3,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: Math.random() * 2.2 + 1.4,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.12,
+            color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+            alpha: 0.92
+        });
+    }
+}
+
+// Click anywhere on sky to trigger a firework burst
+document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    if (!prefersReducedMotion) {
+        burstAt(e.clientX, e.clientY, 56, 4.4);
+    }
+});
+
+let lastAutoLaunch = 0;
+
+function animateFX(now) {
+    ctx.clearRect(0, 0, width, height);
+
+    // Subtle rising golden embers
+    for (let i = 0; i < embers.length; i++) {
+        const em = embers[i];
+        em.y -= em.vy;
+        em.x += em.vx + Math.sin(now * 0.001 + em.phase) * 0.18;
+        if (em.y < -12) {
+            embers[i] = createEmber(false);
+            continue;
+        }
+        const twinkle = 0.65 + 0.35 * Math.sin(now * 0.003 + em.phase);
+        ctx.save();
+        ctx.globalAlpha = em.alpha * twinkle;
+        ctx.fillStyle = em.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = em.color;
+        ctx.beginPath();
+        ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // Auto-launch rockets frequently during celebration, rarely in ambient mode
+    if (!prefersReducedMotion) {
+        const interval = celebrating ? 620 : 4800;
+        if (now - lastAutoLaunch > interval) {
+            lastAutoLaunch = now;
+            if (celebrating) {
+                launchRocket();
+                if (Math.random() > 0.45) launchRocket();
+            } else {
+                // Keep ambient bursts along left/right sides so the center cards stay calm
+                const sideX = Math.random() > 0.5
+                    ? Math.random() * width * 0.24 + 40
+                    : width - (Math.random() * width * 0.24 + 40);
+                burstAt(sideX, Math.random() * height * 0.34 + 60, 34, 3.1);
+            }
+        }
+    }
+
+    // Rising rockets
+    for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += r.vx;
+        r.y += r.vy;
+        r.life--;
+
+        ctx.save();
+        ctx.fillStyle = r.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = r.color;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (r.life <= 0 || r.y <= r.targetY) {
+            burstAt(r.x, r.y, 72, 5.1);
+            rockets.splice(i, 1);
+        }
+    }
+
+    // Firework sparks with glowing streaks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.prevX = s.x;
+        s.prevY = s.y;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.975;
+        s.vy = s.vy * 0.975 + 0.055;
+        s.life -= s.decay;
+
+        if (s.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.size;
+        ctx.lineCap = "round";
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = s.color;
+        ctx.beginPath();
+        ctx.moveTo(s.prevX, s.prevY);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // Confetti during celebration
+    for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx + Math.sin(now * 0.002 + c.rot) * 0.4;
+        c.y += c.vy;
+        c.rot += c.vrot;
+        if (c.y > height + 20) {
+            if (celebrating) {
+                c.y = -15;
+                c.x = Math.random() * width;
+            } else {
+                confetti.splice(i, 1);
+            }
+            continue;
+        }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.globalAlpha = c.alpha;
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+    }
+
+    requestAnimationFrame(animateFX);
+}
+
+requestAnimationFrame(animateFX);
+
+/* ========= LOTTIE FIREWORK ========= */
+let lottieInterval = null;
+
+function spawnLottieFirework() {
+    if (!customElements.get("dotlottie-wc")) return;
+    const f = document.createElement("dotlottie-wc");
+    f.setAttribute("src", "https://lottie.host/15fc062c-5556-4c76-8e1c-5e1a35a92060/fimUu7B5V2.lottie");
+    f.setAttribute("autoplay", "");
+    f.setAttribute("loop", "");
+    f.className = "lottie-firework";
+    f.style.left = Math.random() * Math.max(0, window.innerWidth - 220) + "px";
+    f.style.top = Math.random() * Math.max(0, window.innerHeight - 220) + "px";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 4800);
+}
+
+/* ========= CELEBRATION MODE ========= */
+let celebrating = false;
+let isPreviewMode = false;
+
+function enterCelebration(playAudio = true) {
+    if (celebrating) return;
+    celebrating = true;
+    countdownView.style.display = "none";
+    celebrationView.classList.add("visible");
+
+    if (!prefersReducedMotion) {
+        launchRocket(width * 0.25, height * 0.24);
+        launchRocket(width * 0.75, height * 0.24);
+        launchRocket(width * 0.5, height * 0.2);
+        spawnConfettiBurst();
+        spawnLottieFirework();
+        lottieInterval = setInterval(spawnLottieFirework, 1100);
+    }
+
+    if (playAudio) {
+        playSoundOnce();
+    }
+}
+
+function exitCelebration() {
+    celebrating = false;
+    soundPlayed = false;
+    celebrationView.classList.remove("visible");
+    countdownView.style.display = "flex";
+    if (lottieInterval) {
+        clearInterval(lottieInterval);
+        lottieInterval = null;
+    }
+    document.querySelectorAll(".lottie-firework").forEach((el) => el.remove());
+    fireSound.pause();
+    fireSound.currentTime = 0;
+}
+
+previewBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    isPreviewMode = !isPreviewMode;
+    previewBtn.classList.toggle("active", isPreviewMode);
+    previewBtn.setAttribute("aria-pressed", String(isPreviewMode));
+    previewLabel.textContent = isPreviewMode ? "Back to Timer" : "Preview 2027";
+
+    if (isPreviewMode) {
+        soundPlayed = false;
+        enterCelebration(true);
+    } else {
+        exitCelebration();
+        updateCountdown();
+    }
+});
+
+/* ========= COUNTDOWN LOGIC ========= */
+const yearStart = new Date("January 1, 2026 00:00:00").getTime();
+const target = new Date("January 1, 2027 00:00:00").getTime();
+const yearDuration = target - yearStart;
+
+const lastValues = { days: "", hours: "", minutes: "", seconds: "" };
+
+function setUnit(el, key, value) {
+    const formatted = String(value).padStart(2, "0");
+    if (lastValues[key] !== formatted) {
+        lastValues[key] = formatted;
+        el.textContent = formatted;
+        el.classList.remove("tick");
+        void el.offsetWidth;
+        el.classList.add("tick");
+    }
+}
+
+function updateCountdown() {
+    const now = Date.now();
+    const diff = target - now;
+
+    // Year progress
+    const pct = Math.max(0, Math.min(100, ((now - yearStart) / yearDuration) * 100));
+    progressPct.textContent = pct.toFixed(2) + "%";
+    progressFill.style.width = pct.toFixed(3) + "%";
+    progressBar.setAttribute("aria-valuenow", pct.toFixed(1));
 
     if (diff <= 0) {
-        clearInterval(timer);
-        document.getElementById("timer").style.display = "none";
-        document.getElementById("title").style.opacity = "0";
-        document.getElementById("image").style.display = "block";
-        document.getElementById("happy").style.display = "block";
-
-        playSoundOnce(); // 🔊 auto plays after unlock
-        setInterval(firework, 700);
+        clearInterval(countdownTimer);
+        previewBtn.style.display = "none";
+        enterCelebration(true);
         return;
     }
 
-    document.getElementById("days").textContent = String(Math.floor(diff / 86400000)).padStart(2,"0");
-    document.getElementById("hours").textContent = String(Math.floor(diff / 3600000) % 24).padStart(2,"0");
-    document.getElementById("minutes").textContent = String(Math.floor(diff / 60000) % 60).padStart(2,"0");
-    document.getElementById("seconds").textContent = String(Math.floor(diff / 1000) % 60).padStart(2,"0");
-}, 1000);
+    if (isPreviewMode) return;
+
+    setUnit(daysEl, "days", Math.floor(diff / 86400000));
+    setUnit(hoursEl, "hours", Math.floor(diff / 3600000) % 24);
+    setUnit(minutesEl, "minutes", Math.floor(diff / 60000) % 60);
+    setUnit(secondsEl, "seconds", Math.floor(diff / 1000) % 60);
+}
+
+// Run immediately so there is no initial flash of 00:00:00:00
+updateCountdown();
+const countdownTimer = setInterval(updateCountdown, 1000);
 </script>
 
 </body>
