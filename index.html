@@ -52,28 +52,101 @@ body {
     padding: 4.4rem 1.25rem 1.5rem;
 }
 
-/* Cinematic slow-zoom background layer with graceful fallback if local image is gitignored */
+/* Cinematic slow-zoom + mouse-parallax background layer (falls back to animated aurora if local image is gitignored) */
 .bg-layer {
     position: fixed;
-    inset: -3%;
+    inset: -5%;
     z-index: 0;
+    --px: 0px;
+    --py: 0px;
     background-image:
-        url("new-year-bg.jpg"),
-        url("new year1.jpg"),
-        radial-gradient(circle at 18% 28%, rgba(245, 201, 107, 0.25), transparent 46%),
-        radial-gradient(circle at 82% 24%, rgba(242, 166, 141, 0.2), transparent 46%),
-        linear-gradient(180deg, #050812 0%, #0d1630 58%, #16182c 100%);
+        url("new-year-animated-bg.jpg"),
+        radial-gradient(circle at 18% 28%, rgba(245, 201, 107, 0.28), transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(235, 118, 162, 0.22), transparent 46%),
+        radial-gradient(circle at 50% 10%, rgba(92, 134, 255, 0.2), transparent 48%),
+        linear-gradient(180deg, #040712 0%, #0b1430 58%, #16142c 100%);
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
     transform-origin: center;
-    animation: slowZoom 32s ease-in-out infinite alternate;
+    transform: translate3d(var(--px), var(--py), 0) scale(1.06);
+    animation: bgDrift 26s ease-in-out infinite alternate;
     will-change: transform;
 }
 
-@keyframes slowZoom {
-    from { transform: scale(1) translate3d(0, 0, 0); }
-    to   { transform: scale(1.06) translate3d(0, -0.8%, 0); }
+@keyframes bgDrift {
+    0%   { transform: translate3d(calc(var(--px) - 0.8%), calc(var(--py) - 0.5%), 0) scale(1.06); }
+    50%  { transform: translate3d(calc(var(--px) + 0.6%), calc(var(--py) - 1.1%), 0) scale(1.1); }
+    100% { transform: translate3d(calc(var(--px) + 0.9%), calc(var(--py) + 0.4%), 0) scale(1.07); }
+}
+
+/* Soft drifting aurora glow sweep matching wallpaper fireworks palette */
+.bg-aurora {
+    position: fixed;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.45;
+    background:
+        radial-gradient(ellipse 36% 28% at 22% 32%, rgba(255, 202, 112, 0.34), transparent 68%),
+        radial-gradient(ellipse 34% 26% at 78% 28%, rgba(232, 108, 168, 0.3), transparent 68%),
+        radial-gradient(ellipse 40% 24% at 50% 16%, rgba(88, 146, 255, 0.22), transparent 70%);
+    animation: auroraSweep 18s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+@keyframes auroraSweep {
+    0%   { transform: translate3d(-3%, -2%, 0) rotate(-2deg) scale(1); opacity: 0.34; }
+    50%  { transform: translate3d(2%, 3%, 0) rotate(2deg) scale(1.08); opacity: 0.55; }
+    100% { transform: translate3d(-1%, 1%, 0) rotate(-1deg) scale(1.04); opacity: 0.4; }
+}
+
+/* Subtle pulsing illumination glows over left & right firework clusters */
+.bg-pulse {
+    position: fixed;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(48px);
+    mix-blend-mode: screen;
+    will-change: opacity, transform;
+}
+
+.bg-pulse-left {
+    width: 34vw;
+    height: 34vw;
+    min-width: 260px;
+    min-height: 260px;
+    left: 2%;
+    top: 8%;
+    background: radial-gradient(circle, rgba(255, 210, 125, 0.42) 0%, rgba(242, 130, 140, 0.16) 45%, transparent 72%);
+    animation: glowPulseA 4.8s ease-in-out infinite;
+}
+
+.bg-pulse-right {
+    width: 36vw;
+    height: 36vw;
+    min-width: 260px;
+    min-height: 260px;
+    right: 2%;
+    top: 6%;
+    background: radial-gradient(circle, rgba(235, 118, 178, 0.36) 0%, rgba(102, 152, 255, 0.16) 45%, transparent 72%);
+    animation: glowPulseB 5.9s ease-in-out infinite;
+}
+
+@keyframes glowPulseA {
+    0%, 100% { opacity: 0.22; transform: scale(0.95); }
+    35%      { opacity: 0.72; transform: scale(1.08); }
+    58%      { opacity: 0.38; transform: scale(1.0); }
+    80%      { opacity: 0.62; transform: scale(1.05); }
+}
+
+@keyframes glowPulseB {
+    0%, 100% { opacity: 0.3; transform: scale(1.0); }
+    28%      { opacity: 0.18; transform: scale(0.94); }
+    62%      { opacity: 0.76; transform: scale(1.1); }
+    84%      { opacity: 0.42; transform: scale(1.02); }
 }
 
 /* Atmospheric scrim keeps side fireworks vivid while ensuring crisp text contrast in the center */
@@ -483,6 +556,33 @@ body {
     object-fit: cover;
 }
 
+.photo-fallback {
+    display: none;
+    width: min(72vw, 240px);
+    height: min(72vw, 240px);
+    border-radius: 16px;
+    background: radial-gradient(circle at 50% 35%, rgba(245, 201, 107, 0.28), rgba(14, 18, 38, 0.92) 72%);
+    border: 1px solid rgba(245, 201, 107, 0.36);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-family: "Cinzel", Georgia, serif;
+    color: var(--gold-light);
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.photo-fallback span {
+    font-family: "Outfit", system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
 .photo-caption {
     margin-top: 0.75rem;
     font-size: 0.92rem;
@@ -545,6 +645,8 @@ body {
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .bg-layer,
+    .bg-aurora,
+    .bg-pulse,
     .heading,
     .happy,
     .colon,
@@ -558,7 +660,10 @@ body {
 
 <body>
 
-<div class="bg-layer" aria-hidden="true"></div>
+<div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"></div>
+<div class="bg-pulse bg-pulse-left" aria-hidden="true"></div>
+<div class="bg-pulse bg-pulse-right" aria-hidden="true"></div>
 <div class="overlay" aria-hidden="true"></div>
 <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
@@ -630,6 +735,10 @@ body {
         <p class="celebrate-sub">Wishing you bright nights, bold dreams, and endless joy</p>
         <div class="photo-frame">
             <img src="bleh.jpg" alt="Celebration photo" id="image">
+            <div class="photo-fallback" id="imageFallback" aria-hidden="true">
+                2027
+                <span>Happy New Year</span>
+            </div>
             <div class="photo-caption">Cheers to 2027 🥂</div>
         </div>
     </section>
@@ -650,6 +759,15 @@ const previewLabel = document.getElementById("previewLabel");
 
 const countdownView = document.getElementById("countdown-view");
 const celebrationView = document.getElementById("celebration-view");
+const bgLayer = document.getElementById("bgLayer");
+const celebrationImg = document.getElementById("image");
+const imageFallback = document.getElementById("imageFallback");
+
+// Graceful fallback if local bleh.jpg is not present (e.g. fresh git clone)
+celebrationImg.addEventListener("error", () => {
+    celebrationImg.style.display = "none";
+    imageFallback.style.display = "flex";
+});
 
 const daysEl = document.getElementById("days");
 const hoursEl = document.getElementById("hours");
@@ -724,10 +842,25 @@ function playSoundOnce() {
     }
 }
 
-/* ========= CANVAS FIREWORKS & FLOATING EMBERS ========= */
+/* ========= BACKGROUND PARALLAX ========= */
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let parallaxX = 0;
+let parallaxY = 0;
+let targetPX = 0;
+let targetPY = 0;
+
+if (!prefersReducedMotion) {
+    document.addEventListener("pointermove", (e) => {
+        const nx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
+        const ny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
+        targetPX = -nx * 24;
+        targetPY = -ny * 16;
+    });
+}
+
+/* ========= CANVAS FIREWORKS, STARS, LANTERNS & EMBERS ========= */
 const canvas = document.getElementById("fx-canvas");
 const ctx = canvas.getContext("2d");
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let width = 0;
 let height = 0;
@@ -748,15 +881,63 @@ const PALETTE = [
     "#fff4c9",
     "#f5c96b",
     "#ffae52",
-    "#f2a68d",
+    "#f28ab2",
+    "#8cb6ff",
     "#ffd98e",
     "#ffe8b6"
 ];
 
-const embers = Array.from({ length: 42 }, () => createEmber(true));
+const stars = Array.from({ length: 68 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.62,
+    r: Math.random() * 1.45 + 0.4,
+    phase: Math.random() * Math.PI * 2,
+    speed: Math.random() * 0.0028 + 0.0012,
+    alpha: Math.random() * 0.55 + 0.25
+}));
+
+const lanterns = Array.from({ length: 14 }, () => createLantern(true));
+const shootingStars = [];
+const embers = Array.from({ length: 46 }, () => createEmber(true));
 const sparks = [];
 const rockets = [];
 const confetti = [];
+
+function createLantern(randomY = false) {
+    const w = width || window.innerWidth;
+    const h = height || window.innerHeight;
+    const onLeft = Math.random() > 0.5;
+    const sideX = onLeft
+        ? Math.random() * Math.min(w * 0.28, 360) + 18
+        : w - (Math.random() * Math.min(w * 0.28, 360) + 18);
+    const scale = Math.random() * 0.72 + 0.45;
+    return {
+        x: sideX,
+        y: randomY ? Math.random() * h * 0.92 : h + 30 + Math.random() * 80,
+        scale,
+        vy: (Math.random() * 0.34 + 0.16) * (0.65 + scale * 0.5),
+        swayAmp: Math.random() * 14 + 6,
+        swaySpeed: Math.random() * 0.0008 + 0.0004,
+        phase: Math.random() * Math.PI * 2,
+        flickerPhase: Math.random() * Math.PI * 2
+    };
+}
+
+function spawnShootingStar() {
+    const startX = Math.random() * width * 0.75 + width * 0.08;
+    const startY = Math.random() * height * 0.26 + 18;
+    const angle = Math.PI * (0.14 + Math.random() * 0.12);
+    const speed = Math.random() * 9 + 11;
+    shootingStars.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: Math.random() * 95 + 75,
+        life: 1,
+        decay: 0.022 + Math.random() * 0.014
+    });
+}
 
 function createEmber(randomY = false) {
     return {
@@ -833,9 +1014,101 @@ document.addEventListener("pointerdown", (e) => {
 });
 
 let lastAutoLaunch = 0;
+let lastShootingStar = 0;
 
 function animateFX(now) {
     ctx.clearRect(0, 0, width, height);
+
+    // Smooth parallax interpolation
+    if (!prefersReducedMotion) {
+        parallaxX += (targetPX - parallaxX) * 0.05;
+        parallaxY += (targetPY - parallaxY) * 0.05;
+        bgLayer.style.setProperty("--px", parallaxX.toFixed(2) + "px");
+        bgLayer.style.setProperty("--py", parallaxY.toFixed(2) + "px");
+    }
+
+    // Twinkling upper-sky stars
+    for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        const tw = 0.4 + 0.6 * Math.sin(now * st.speed + st.phase);
+        ctx.save();
+        ctx.globalAlpha = st.alpha * tw;
+        ctx.fillStyle = "#fff9e6";
+        ctx.beginPath();
+        ctx.arc(st.x * width, st.y * height, st.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // Occasional shooting stars across the dark night sky
+    if (!prefersReducedMotion && now - lastShootingStar > 5600 + Math.random() * 2400) {
+        lastShootingStar = now;
+        spawnShootingStar();
+    }
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const ss = shootingStars[i];
+        ss.x += ss.vx;
+        ss.y += ss.vy;
+        ss.life -= ss.decay;
+        if (ss.life <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+        }
+        const tailX = ss.x - (ss.vx / Math.hypot(ss.vx, ss.vy)) * ss.len;
+        const tailY = ss.y - (ss.vy / Math.hypot(ss.vx, ss.vy)) * ss.len;
+        const grad = ctx.createLinearGradient(ss.x, ss.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(255, 248, 224, ${ss.life})`);
+        grad.addColorStop(0.4, `rgba(245, 201, 107, ${ss.life * 0.5})`);
+        grad.addColorStop(1, "rgba(245, 201, 107, 0)");
+        ctx.save();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(ss.x, ss.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // Rising glowing sky lanterns along left & right edges
+    if (!prefersReducedMotion) {
+        for (let i = 0; i < lanterns.length; i++) {
+            const l = lanterns[i];
+            l.y -= l.vy;
+            if (l.y < -45) {
+                lanterns[i] = createLantern(false);
+                continue;
+            }
+            const swayX = l.x + Math.sin(now * l.swaySpeed + l.phase) * l.swayAmp;
+            const flicker = 0.84 + 0.16 * Math.sin(now * 0.008 + l.flickerPhase);
+            const lw = 11 * l.scale;
+            const lh = 14 * l.scale;
+
+            ctx.save();
+            // Outer warm halo
+            const halo = ctx.createRadialGradient(swayX, l.y, 1, swayX, l.y, lw * 2.8);
+            halo.addColorStop(0, `rgba(255, 198, 102, ${0.42 * flicker})`);
+            halo.addColorStop(0.5, `rgba(255, 148, 68, ${0.14 * flicker})`);
+            halo.addColorStop(1, "rgba(255, 148, 68, 0)");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(swayX, l.y, lw * 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Paper lantern body
+            ctx.globalAlpha = 0.88 * flicker;
+            const bodyGrad = ctx.createLinearGradient(swayX, l.y - lh / 2, swayX, l.y + lh / 2);
+            bodyGrad.addColorStop(0, "#ffe4a8");
+            bodyGrad.addColorStop(0.65, "#ffab4d");
+            bodyGrad.addColorStop(1, "#ff7b33");
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.roundRect(swayX - lw / 2, l.y - lh / 2, lw, lh, lw * 0.35);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
 
     // Subtle rising golden embers
     for (let i = 0; i < embers.length; i++) {
